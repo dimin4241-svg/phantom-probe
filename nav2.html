@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset="utf-8"><title>NAV2</title></head>
+<body style="background:#000;color:#0f0;font:18px monospace;padding:12px">
+<h1 style="color:#f0f">NAV2</h1><div id=o>idle</div>
+<script>
+var mode = location.hash.slice(1) || 'none';
+var o = document.getElementById('o');
+function log(s){ o.innerHTML += '<br>' + s; }
+log('mode=' + mode + ' origin=' + location.origin);
+setTimeout(function(){
+  try {
+    if (mode === 'redirect') { log('-> example.com'); location.href='https://example.com/'; }
+    else if (mode === 'redirect_phantom') { log('-> phantom.com/download'); location.href='https://phantom.com/download'; }
+    else if (mode === 'title_spoof') { document.title='phantom.com'; log('-> title spoof + redirect'); setTimeout(function(){ location.href='https://example.com/'; }, 1500); }
+    else if (mode === 'same_origin') { log('-> same origin nav'); location.href='/phantom-probe/nav.html#none'; }
+    else { log('no action'); }
+  } catch(e){ log('ERR ' + e); }
+}, 2500);
+</script></body></html>
