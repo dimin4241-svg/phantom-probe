@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><title>DUMP</title></head>
+<body style="background:#000;color:#0f0;font:12px monospace;padding:8px">
+<h1 style="color:#f0f;font-size:16px">PROVIDER DUMP</h1><pre id=o style="white-space:pre-wrap"></pre>
+<script>
+// capture state BEFORE injection (page scripts run before load-end injection)
+window.__prePhantom = typeof window.phantom;
+try { window.__preKeys = Object.getOwnPropertyNames(window).filter(function(k){return /phantom|solana|ethereum/i.test(k)}); } catch(e){ window.__preKeys=['ERR'] }
+try { Object.defineProperty(window, 'phantom', { value: {__poisoned:true}, configurable:true, writable:true }); window.__poisonOK=true; } catch(e){ window.__poisonOK='ERR '+e; }
+var t0=Date.now(), out=[];
+function W(s){ out.push(s); document.getElementById('o').textContent = out.join('\n'); }
+function fnSrc(o, name, max){
+  try { var f=o[name]; if(typeof f!=='function') return name+' = '+typeof f; return name+': '+Function.prototype.toString.call(f).replace(/\s+/g,' ').slice(0,max||260); }
+  catch(e){ return name+' ERR '+e; }
+}
+var n=0, iv=setInterval(function(){
+  n++;
+  var p = window.phantom;
+  if (p && p.solana) {
+    clearInterval(iv);
+    W('injected @'+(Date.now()-t0)+'ms  prePhantom='+window.__prePhantom+' poisonOK='+window.__poisonOK);
+    W('poisoned survived? '+(p.__poisoned===true));
+    W('preKeys='+JSON.stringify(window.__preKeys));
+    W('phantom keys='+Object.keys(p).join(','));
+    var s=p.solana;
+    W('solana keys='+Object.keys(s).join(','));
+    W('isPhantom='+s.isPhantom+' isConnected='+s.isConnected+' publicKey='+String(s.publicKey));
+    W('');
+    ['connect','disconnect','signMessage','signTransaction','signAndSendTransaction','request'].forEach(function(m){
+      W(fnSrc(s,m,300)); W('');
+    });
+    // hunt for origin computation
+    var txt='';
+    for (var k in s) { try { if (typeof s[k]==='function') txt += Function.prototype.toString.call(s[k]); } catch(e){} }
+    var hits=[];
+    ['origin','location','href','referrer','document.domain','postMessage','ReactNativeWebView'].forEach(function(w){
+      var c=(txt.match(new RegExp(w,'g'))||[]).length; if(c) hits.push(w+'x'+c);
+    });
+    W('origin-ish tokens in provider fns: '+hits.join(' '));
+  }
+  if(n>60){clearInterval(iv);W('NO PROVIDER after 12s');}
+},200);
+</script></body></html>
