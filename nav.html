@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><title>NAV</title></head>
+<body style="background:#000;color:#0f0;font:18px monospace;padding:12px">
+<h1 style="color:#f0f">NAV_TEST</h1><div id=o>idle</div>
+<script>
+var mode = location.hash.slice(1) || 'none';
+var o = document.getElementById('o');
+function log(s){ o.innerHTML += '<br>' + s; }
+log('mode=' + mode + ' origin=' + location.origin);
+setTimeout(function(){
+  try {
+    if (mode === 'intent') { log('-> intent:'); location.href = 'intent://scan/#Intent;scheme=zxing;package=com.google.zxing.client.android;end'; }
+    else if (mode === 'phantomscheme') { log('-> phantom://'); location.href = 'phantom://browse/https%3A%2F%2Fexample.com%2F'; }
+    else if (mode === 'file') { log('-> file:'); location.href = 'file:///sdcard/Download/phantom-test.html'; }
+    else if (mode === 'data') { log('-> data:'); location.href = 'data:text/html,<h1>NAVDATA</h1>'; }
+    else if (mode === 'js') { log('-> javascript:'); location.href = 'javascript:document.title="NAVJS"'; }
+    else if (mode === 'popup') { log('-> window.open'); var w = window.open('https://example.com/','_blank'); log('win=' + (w? 'opened':'blocked')); }
+    else if (mode === 'iframe') { log('-> iframe'); var f=document.createElement('iframe'); f.src='https://phantom.com/'; document.body.appendChild(f); log('iframe added'); }
+    else { log('no action'); }
+  } catch(e){ log('ERR ' + e); }
+}, 2500);
+</script></body></html>
