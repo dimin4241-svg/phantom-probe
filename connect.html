@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><title>CONNECT</title></head>
+<body style="background:#000;color:#0f0;font:15px monospace;padding:10px">
+<h1 style="color:#f0f">CONNECT TEST</h1><pre id=o></pre>
+<script>
+var t0=Date.now(), log=[];
+function L(s){ log.push('['+(Date.now()-t0)+'ms] '+s); document.getElementById('o').textContent=log.join('\n'); }
+L('origin='+location.origin+' href='+location.href);
+function waitFor(fn){ var iv=setInterval(function(){ if(fn()){ clearInterval(iv); go(); } },200); setTimeout(function(){clearInterval(iv); L('TIMEOUT waiting for provider');},8000); }
+function go(){
+  var p = window.phantom && window.phantom.solana;
+  L('provider isPhantom='+(p&&p.isPhantom)+' connected='+(p&&p.isConnected));
+  try {
+    p.connect({onlyIfTrusted:true}).then(function(r){ L('onlyIfTrusted RESOLVED keys='+JSON.stringify(r&&r.publicKey)); })
+      .catch(function(e){ L('onlyIfTrusted REJECTED '+(e&&e.code)+' '+(e&&e.message)); });
+  } catch(e){ L('onlyIfTrusted THREW '+e); }
+  setTimeout(function(){
+    try {
+      L('calling connect()');
+      p.connect().then(function(r){ L('connect RESOLVED '+JSON.stringify(r&&r.publicKey)); })
+       .catch(function(e){ L('connect REJECTED '+(e&&e.code)+' '+(e&&e.message)); });
+    } catch(e){ L('connect THREW '+e); }
+  }, 1200);
+}
+waitFor(function(){ return window.phantom && window.phantom.solana; });
+</script></body></html>
