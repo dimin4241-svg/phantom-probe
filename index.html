@@ -1,0 +1,31 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>PROBE</title></head>
+<body style="background:#000;color:#0f0;font:20px monospace;padding:14px">
+<h1 style="color:#f0f">PHANTOM_INAPP_PROBE</h1>
+<div id="out">no-js</div>
+<script>
+var r = [];
+r.push('origin=' + location.origin);
+r.push('href=' + location.href.slice(0,60));
+r.push('proto=' + location.protocol);
+r.push('isSecureContext=' + window.isSecureContext);
+r.push('ua=' + navigator.userAgent.slice(0,50));
+try {
+  var keys = Object.getOwnPropertyNames(window);
+  var k = keys.filter(function(x){ return /phantom|solana|ethereum|provider|injected|reactNative|webkit|ethereum/i.test(x); });
+  r.push('bridge=[' + (k.length ? k.join(',') : 'none') + ']');
+  r.push('wcount=' + keys.length);
+} catch(e) { r.push('bridge=ERR'); }
+try {
+  r.push('RNWebView=' + (typeof window.ReactNativeWebView));
+  r.push('__rnh=' + (typeof window.__REACT_NATIVE_HANDLE__));
+  r.push('SolanaProvider=' + (typeof window.solana));
+  r.push('ethereum=' + (typeof window.ethereum));
+  r.push('phantom=' + (typeof window.phantom));
+} catch(e) {}
+r.push('cookieOK=' + (function(){ try { document.cookie='t=1'; return document.cookie.indexOf('t=1')>=0; } catch(e){ return 'ERR'; } })());
+r.push('localStorage=' + (function(){ try { localStorage.setItem('t','1'); return 'ok'; } catch(e){ return 'DENIED'; } })());
+r.push('time=' + new Date().toISOString());
+document.getElementById('out').innerHTML = r.join('<br>');
+</script>
+</body></html>
