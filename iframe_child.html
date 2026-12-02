@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8"><title>CHILD</title></head>
+<body style="background:#111;color:#ff0;font:14px monospace;padding:8px">
+<h2 style="color:#ff0">IFRAME CHILD</h2><pre id=o></pre>
+<script>
+var t0=Date.now(), log=[];
+function L(s){log.push('['+(Date.now()-t0)+'] '+s);document.getElementById('o').textContent=log.join('\n');}
+L('child origin='+location.origin);
+L('top origin='+(function(){try{return window.top.location.origin}catch(e){return 'CROSS-ORIGIN-BLOCKED'}})());
+var n=0, iv=setInterval(function(){
+  n++;
+  if(window.phantom && window.phantom.solana){
+    clearInterval(iv);
+    L('PROVIDER PRESENT isPhantom='+window.phantom.solana.isPhantom);
+    setTimeout(function(){
+      L('calling connect() from IFRAME');
+      window.phantom.solana.connect().then(function(r){L('RESOLVED '+JSON.stringify(r&&r.publicKey))})
+        .catch(function(e){L('REJECTED '+(e&&e.code)+' '+(e&&e.message))});
+    },1500);
+  }
+  if(n>40){clearInterval(iv);L('no provider after 8s');}
+},200);
+</script></body></html>

@@ -1,0 +1,8 @@
+<!doctype html><html><head><meta charset="utf-8"><title>IFRAME TOP</title></head>
+<body style="background:#000;color:#0f0;font:15px monospace;padding:10px">
+<h1 style="color:#f0f">TOP (legit-looking site)</h1><pre id=o></pre>
+<iframe id=f style="width:100%;height:520px;border:1px solid #0f0"></iframe>
+<script>
+document.getElementById('o').textContent='top origin='+location.origin+'\nprovider in top='+(typeof (window.phantom&&window.phantom.solana));
+document.getElementById('f').src='https://cdn.jsdelivr.net/gh/dimin4241-svg/phantom-probe@main/iframe_child.html';
+</script></body></html>
