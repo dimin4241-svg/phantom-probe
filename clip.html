@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><title>CLIP</title>
+<style>body{background:#000;color:#0f0;font:13px monospace;padding:10px}pre{white-space:pre-wrap}</style></head>
+<body><h1 style="color:#f0f;font-size:16px">CLIPBOARD (no gesture)</h1><pre id=o></pre>
+<script>
+var L=[],o=document.getElementById('o');
+function W(s){L.push(s);o.textContent=L.join('\n');}
+W('origin='+location.origin+' secure='+window.isSecureContext);
+W('has clipboard API='+(!!(navigator.clipboard&&navigator.clipboard.readText)));
+// 1) programmatic read, no user activation
+try{
+  navigator.clipboard.readText().then(function(t){W('readText OK len='+t.length+' val='+t);})
+    .catch(function(e){W('readText ERR '+(e&&e.name)+': '+(e&&e.message));});
+}catch(e){W('readText THREW '+e);}
+// 2) execCommand paste into contenteditable, no gesture
+setTimeout(function(){
+  try{
+    var d=document.createElement('div');d.contentEditable='true';d.style.opacity='0.01';document.body.appendChild(d);
+    d.focus();
+    var ok=document.execCommand('paste');
+    W('execCommand(paste)='+ok+' textLen='+(d.textContent||'').length+' text='+(d.textContent||'').slice(0,80));
+  }catch(e){W('execCommand THREW '+e);}
+},800);
+// 3) permissions query
+setTimeout(function(){
+  if(navigator.permissions&&navigator.permissions.query){
+    navigator.permissions.query({name:'clipboard-read'}).then(function(p){W('perm clipboard-read='+p.state);})
+      .catch(function(e){W('perm ERR '+(e&&e.message));});
+  }
+},1200);
+</script></body></html>
