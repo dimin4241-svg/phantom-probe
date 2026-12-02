@@ -13,7 +13,7 @@ function inner(label){
 <b style="color:#0ff">${label}</b><pre id=o></pre>
 <script>
 var L=[],o=document.getElementById('o');
-function W(s){L.push(s);o.textContent=L.join('\n');}
+function W(s){L.push(s);o.textContent=L.join('\\n');}
 W('origin='+location.origin);
 var n=0,iv=setInterval(function(){
   n++;
