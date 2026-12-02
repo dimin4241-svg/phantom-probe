@@ -17,7 +17,7 @@ function mk(tag,label){
  + 's.connect().then(function(r){W("RESOLVED "+JSON.stringify(r&&r.publicKey));})'
  + '.catch(function(e){W("REJECTED code="+(e&&e.code)+" msg="+(e&&e.message));});},1200);'
  + '},150);'
- + '<\\/script></body></html>';
+ + '</scr'+'ipt></body></html>';
 }
 document.getElementById('a').srcdoc = mk(0,'SANDBOXED allow-scripts (opaque origin)');
 document.getElementById('b').srcdoc = mk(1,'SANDBOXED allow-scripts+allow-same-origin');
