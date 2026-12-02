@@ -1,0 +1,35 @@
+<!doctype html><html><head><meta charset="utf-8"><title>POLL</title></head>
+<body style="background:#000;color:#0f0;font:16px monospace;padding:10px">
+<h1 style="color:#f0f">POLL</h1>
+<pre id=o></pre>
+<script>
+var t0=Date.now(), seen={}, log=[];
+function snap(){
+  var out=[];
+  var cands={
+    'window.phantom': window.phantom,
+    'window.solana': window.solana,
+    'window.ethereum': window.ethereum,
+    'window.solanaWeb3': window.solanaWeb3,
+    'ReactNativeWebView': window.ReactNativeWebView,
+    'phantom.solana': window.phantom && window.phantom.solana,
+    'phantom.ethereum': window.phantom && window.phantom.ethereum
+  };
+  for (var k in cands) {
+    var v=cands[k];
+    var ty=typeof v;
+    if (ty!=='undefined' && !seen[k]) { seen[k]=Date.now()-t0; out.push(k+' APPEARED @'+seen[k]+'ms type='+ty); }
+  }
+  // deep probe if phantom exists
+  if (window.phantom && window.phantom.solana) {
+    try { out.push('isPhantom='+window.phantom.solana.isPhantom+' connected='+window.phantom.solana.isConnected); } catch(e){}
+  }
+  if (out.length) { log=log.concat(out); document.getElementById('o').textContent = log.join('\n'); }
+}
+snap(); var iv=setInterval(snap, 400);
+setTimeout(function(){ clearInterval(iv);
+  document.getElementById('o').textContent = log.join('\n') + '\n-- final @'+(Date.now()-t0)+'ms --\n'
+    + 'phantom='+typeof window.phantom+' solana='+typeof window.solana+' eth='+typeof window.ethereum
+    + '\nRNWV='+typeof window.ReactNativeWebView+' origin='+location.origin;
+}, 12000);
+</script></body></html>
