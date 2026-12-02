@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><title>SIGNIN</title>
+<style>body{background:#000;color:#0f0;font:14px monospace;padding:10px}pre{white-space:pre-wrap}</style></head>
+<body><h1 style="color:#f0f">SIWS DOMAIN TEST</h1><pre id=o></pre>
+<script>
+var t0=Date.now(), log=[];
+function L(s){log.push('['+(Date.now()-t0)+'] '+s);document.getElementById('o').textContent=log.join('\n');}
+L('real origin='+location.origin);
+var n=0, iv=setInterval(function(){
+  n++;
+  var s=window.phantom&&window.phantom.solana;
+  if(!s){ if(n>60){clearInterval(iv);L('no provider');} return; }
+  if(typeof s.signIn!=='function'){ if(n>60){clearInterval(iv);L('signIn missing; keys='+Object.keys(s));} return; }
+  clearInterval(iv);
+  L('provider ok, calling signIn with domain=phantom.com');
+  var input={
+    domain:'phantom.com',
+    address:'11111111111111111111111111111111',
+    statement:'Sign in to Phantom',
+    uri:'https://phantom.com',
+    version:'1',
+    chainId:'mainnet',
+    nonce:'deadbeefcafe',
+    issuedAt:new Date().toISOString()
+  };
+  L('payload='+JSON.stringify(input));
+  try{
+    s.signIn(input).then(function(r){L('RESOLVED '+JSON.stringify(r).slice(0,200));})
+      .catch(function(e){L('REJECTED code='+(e&&e.code)+' msg='+(e&&e.message));});
+  }catch(e){L('THREW '+e);}
+},200);
+</script></body></html>
