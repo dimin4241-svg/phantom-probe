@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8"><title>SIGNIN2</title>
+<style>body{background:#000;color:#0f0;font:13px monospace;padding:10px}pre{white-space:pre-wrap}</style></head>
+<body><h1 style="color:#f0f;font-size:16px">SIWS v2</h1><pre id=o></pre>
+<script>
+var DOM = decodeURIComponent(location.hash.slice(1)) || 'phantom.com';
+var t0=Date.now(), log=[];
+function L(s){log.push('['+(Date.now()-t0)+'] '+s);document.getElementById('o').textContent=log.join('\n');}
+L('real origin='+location.origin+'  claimed domain='+DOM);
+var ADDR='Bw4dHFApo1XBsdJTJ1MiqWKresyj6tKuHzUMsVk9fRnY';
+var n=0, iv=setInterval(function(){
+  n++;
+  var s=window.phantom&&window.phantom.solana;
+  if(!s||typeof s.signIn!=='function'){ if(n>60){clearInterval(iv);L('no provider/signIn');} return; }
+  clearInterval(iv);
+  var input={domain:DOM,address:ADDR,statement:'Sign in to '+DOM,uri:'https://'+DOM,version:'1',chainId:'mainnet',nonce:'deadbeefcafe',issuedAt:new Date().toISOString()};
+  L('payload='+JSON.stringify(input));
+  try{ s.signIn(input)
+    .then(function(r){L('RESOLVED '+JSON.stringify(r).slice(0,240));})
+    .catch(function(e){L('REJECTED code='+(e&&e.code)+' msg='+(e&&e.message));});
+  }catch(e){L('THREW '+e);}
+},200);
+</script></body></html>
